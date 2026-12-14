@@ -2,6 +2,7 @@ import { repoUrl } from "@/lib/release";
 
 const nav = [
   { href: "#features", label: "功能" },
+  { href: "#how-to", label: "交互" },
   { href: "#compare", label: "对比" },
   { href: "#evidence", label: "调研" },
   { href: "#download", label: "下载" },
