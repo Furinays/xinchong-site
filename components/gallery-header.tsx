@@ -19,6 +19,12 @@ export function GalleryHeader() {
             形象广场
           </Link>
           <Link
+            href="/gallery/upload"
+            className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+          >
+            投稿形象
+          </Link>
+          <Link
             href="/"
             className="hidden transition-colors hover:text-zinc-900 sm:inline dark:hover:text-zinc-50"
           >

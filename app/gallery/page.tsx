@@ -29,6 +29,12 @@ export default function GalleryPage() {
                   大家分享的桌宠形象。下载原图，用自己的工具改一改，或者直接导入芯宠。
                 </p>
               </div>
+              <Link
+                href="/gallery/upload"
+                className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              >
+                投稿形象
+              </Link>
             </div>
 
             <p className="mt-5 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-xs leading-relaxed text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400">
@@ -38,7 +44,12 @@ export default function GalleryPage() {
 
             {items.length === 0 ? (
               <div className="mt-10 rounded-2xl border border-dashed border-zinc-300 px-6 py-16 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-                还没有形象。
+                还没有人投稿，来做第一个分享形象的人吧。
+                <div className="mt-4">
+                  <Link href="/gallery/upload" className="font-medium text-zinc-900 underline underline-offset-4 dark:text-zinc-50">
+                    去投稿
+                  </Link>
+                </div>
               </div>
             ) : (
               <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
