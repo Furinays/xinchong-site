@@ -41,3 +41,4 @@ export const release = {
 
 export const repoUrl = "https://github.com/kleigsm/xinchong";
 export const siteRepoUrl = "https://github.com/kleigsm/xinchong-site";
+export const issuesUrl = `${repoUrl}/issues`;
