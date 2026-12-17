@@ -90,6 +90,27 @@ vercel --prod    # 手动部署
 
 ---
 
+## 形象广场（P2-16）
+
+官网的 `/gallery` 是「形象广场」：浏览、下载大家分享的桌宠形象（立绘 / 雪碧图）。
+
+**内容直接放在仓库里，没有数据库：**
+
+```
+content/gallery/<id>.json     元数据（name / author / type / license / desc / uploadedAt）
+public/gallery-art/<id>.png   原始 PNG（预览和下载都用它）
+```
+
+- `/gallery` 读取 `content/gallery/*.json` 渲染列表（当前内置三套性格示例）；`/gallery/<id>` 是详情页
+- `/api/gallery/<id>/download` 下载原始 PNG（带 `Content-Disposition: attachment`）
+- 当前内置 3 套示例：`shy` / `cheerful` / `tsundere`（对应三套内置性格的雪碧图）
+
+**隐私边界**：广场只收用户主动公开分享的素材；客户端里上传给芯宠的个人照片仍然只在本地处理，不会经过这里。
+
+> 上传 / 投稿在 P2-17 单独接（会以 PR 形式走审核）。
+
+---
+
 ## 客户端下载包
 
 **走 GitHub Releases，不要往 `public/` 里塞压缩包。**

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { release, repoUrl } from "@/lib/release";
 
 export function Hero() {
@@ -49,6 +50,12 @@ export function Hero() {
           >
             查看源码
           </a>
+          <Link
+            href="/gallery"
+            className="rounded-full border border-zinc-300 px-6 py-3 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:text-zinc-50"
+          >
+            逛逛形象广场
+          </Link>
         </div>
 
         <p className="mt-4 text-xs text-zinc-400">

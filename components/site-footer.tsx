@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { repoUrl, siteRepoUrl } from "@/lib/release";
 
 export function SiteFooter() {
@@ -27,12 +28,15 @@ export function SiteFooter() {
           </div>
           <div className="flex flex-col gap-2">
             <span className="text-zinc-400">站内</span>
-            <a className="hover:text-zinc-900 dark:hover:text-zinc-100" href="#features">
+            <Link className="hover:text-zinc-900 dark:hover:text-zinc-100" href="/#features">
               功能
-            </a>
-            <a className="hover:text-zinc-900 dark:hover:text-zinc-100" href="#download">
+            </Link>
+            <Link className="hover:text-zinc-900 dark:hover:text-zinc-100" href="/#download">
               下载
-            </a>
+            </Link>
+            <Link className="hover:text-zinc-900 dark:hover:text-zinc-100" href="/gallery">
+              形象广场
+            </Link>
           </div>
         </div>
       </div>
