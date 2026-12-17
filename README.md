@@ -72,7 +72,7 @@ pnpm lint        # 代码检查
 
 - Build Command: `pnpm install --frozen-lockfile && pnpm run build`
 - Start Command: `pnpm exec next start -H 0.0.0.0 -p $PORT`
-- 环境变量：`NODE_VERSION=24`
+- 环境变量：`NODE_VERSION=24`；投稿功能还需要 `GALLERY_GITHUB_TOKEN`（见「形象广场」一节）
 - 域名：<https://xinchong-site.onrender.com>
 
 > 免费实例 15 分钟无访问会休眠，冷启动约 30–60 秒。
@@ -87,6 +87,37 @@ vercel --prod    # 手动部署
 - 域名：<https://xinchong-site.vercel.app>
 
 > 国内直连 `*.vercel.app` 会超时，仅作境外/备用入口。
+
+---
+
+## 形象广场（P2-16 / P2-17）
+
+官网的 `/gallery` 是「形象广场」：浏览、下载大家分享的桌宠形象（立绘 / 雪碧图），
+`/gallery/upload` 可以不用登录投稿。
+
+**内容直接放在仓库里，没有数据库：**
+
+```
+content/gallery/<id>.json     元数据（name / author / type / license / desc / uploadedAt）
+public/gallery-art/<id>.png   原始 PNG（预览和下载都用它）
+```
+
+- `/gallery` 读取 `content/gallery/*.json` 渲染列表（当前内置三套性格示例）；`/gallery/<id>` 是详情页
+- `/api/gallery/<id>/download` 下载原始 PNG（带 `Content-Disposition: attachment`）
+- `/api/gallery/upload` 校验 PNG（与客户端导入同一套规则）后，用 GitHub API 在目标仓库新建 `gallery-upload/<id>` 分支，
+  提交 PNG + meta.json 并开 PR。**合并 PR 即上线**（Render / Vercel 自动重新部署），审核就在 PR 里做
+
+**投稿需要配置（配在部署平台的服务端环境变量里，不能进前端）：**
+
+| 变量 | 说明 |
+|---|---|
+| `GALLERY_GITHUB_TOKEN` | 有目标仓库 Contents + Pull requests 写权限的 GitHub token（必填） |
+| `GALLERY_GITHUB_REPO` | 目标仓库，默认 `kleigsm/xinchong-site` |
+| `GALLERY_GITHUB_BASE` | 目标分支，默认 `main` |
+
+没有配 token 时投稿接口会返回一条人话提示（不会把 token 泄露给前端）；浏览和下载不受影响。
+
+**隐私边界**：广场只收用户主动公开分享的素材；客户端里上传给芯宠的个人照片仍然只在本地处理，不会经过这里。
 
 ---
 

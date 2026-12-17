@@ -6,6 +6,7 @@ const nav = [
   { href: "#compare", label: "对比" },
   { href: "#evidence", label: "调研" },
   { href: "#download", label: "下载" },
+  { href: "/gallery", label: "形象广场" },
 ];
 
 export function SiteHeader() {
