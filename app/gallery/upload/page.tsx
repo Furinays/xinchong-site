@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { GalleryHeader } from "@/components/gallery-header";
 import { SiteFooter } from "@/components/site-footer";
 import { UploadForm } from "@/components/upload-form";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function UploadPage() {
+  await connection();
   const user = await getSessionUser();
 
   return (
@@ -60,7 +62,6 @@ export default async function UploadPage() {
               <>
                 <p className="mt-6 text-sm text-zinc-500 dark:text-zinc-400">
                   当前登录：<strong className="text-zinc-700 dark:text-zinc-200">@{user.username}</strong>
-                  {user.role === "admin" ? "（管理员）" : "（游客）"}
                 </p>
                 <div className="mt-4">
                   <UploadForm defaultAuthor={user.username} />

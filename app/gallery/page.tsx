@@ -4,8 +4,10 @@ import { connection } from "next/server";
 import { GalleryHeader } from "@/components/gallery-header";
 import { GalleryPreview } from "@/components/gallery-preview";
 import { SiteFooter } from "@/components/site-footer";
+import { DeleteSubmissionButton } from "@/components/delete-submission-button";
 import { galleryTypeLabel } from "@/lib/gallery";
 import { listGalleryItemsMerged } from "@/lib/gallery-server";
+import { getSessionUser } from "@/lib/auth";
 import { issuesUrl } from "@/lib/release";
 
 export const instant = false;
@@ -18,6 +20,8 @@ export const metadata: Metadata = {
 export default async function GalleryPage() {
   await connection();
   const items = await listGalleryItemsMerged();
+  const user = await getSessionUser();
+  const isAdmin = user?.role === "admin";
 
   return (
     <>
@@ -80,12 +84,17 @@ export default async function GalleryPage() {
                       >
                         下载 PNG
                       </a>
-                      <Link
-                        href={item.detailUrl}
-                        className="text-xs text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-                      >
-                        详情 →
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        {isAdmin && item.source === "db" && (
+                          <DeleteSubmissionButton id={item.id} name={item.name} />
+                        )}
+                        <Link
+                          href={item.detailUrl}
+                          className="text-xs text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                        >
+                          详情 →
+                        </Link>
+                      </div>
                     </div>
                   </li>
                 ))}

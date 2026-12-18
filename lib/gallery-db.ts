@@ -2,6 +2,7 @@ import type { GalleryItem, GalleryType } from "./gallery";
 import type { GalleryLicense } from "./gallery";
 import {
   isSupabaseConfigured,
+  sbDelete,
   sbDownload,
   sbInsert,
   sbRemove,
@@ -11,6 +12,7 @@ import {
   splitStoragePath,
   storagePublicUrl,
 } from "./supabase";
+import { formatBeijingDate } from "./time";
 
 /**
  * gallery_items 数据访问（P2-18）。
@@ -68,7 +70,7 @@ function rowToGalleryItem(row: GalleryRow): GalleryItem {
     type: row.type,
     license: row.license || "原创",
     desc: row.description ?? "",
-    uploadedAt: row.created_at ? row.created_at.slice(0, 10) : "",
+    uploadedAt: formatBeijingDate(row.created_at),
     imageUrl: storagePublicUrl(row.image_path),
     downloadUrl: `/api/gallery/${row.id}/download`,
     detailUrl: `/gallery/${row.id}`,
@@ -112,6 +114,28 @@ export async function getDbGalleryRow(id: string): Promise<GalleryRow | null> {
 export async function listDbGalleryRows(): Promise<GalleryRow[]> {
   if (!isSupabaseConfigured()) return [];
   return sbSelect<GalleryRow>("gallery_items", "select=*&order=created_at.desc");
+}
+
+/** 我的投稿：按投稿账号查。 */
+export async function listDbGalleryRowsByUser(username: string): Promise<GalleryRow[]> {
+  if (!isSupabaseConfigured()) return [];
+  return sbSelect<GalleryRow>(
+    "gallery_items",
+    `submitted_by=eq.${encodeURIComponent(username)}&select=*&order=created_at.desc`,
+  );
+}
+
+/** 删除一条投稿：同时清掉 Storage 里的原图（公开桶或私有桶）。 */
+export async function deleteGalleryItem(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const row = await getDbGalleryRow(id);
+  if (!row) return { ok: false, error: "没有找到这条投稿。" };
+
+  const { bucket, path } = splitStoragePath(row.image_path);
+  if (bucket === "gallery-art" || bucket === "gallery-pending") {
+    await sbRemove(bucket, path).catch(() => {});
+  }
+  await sbDelete("gallery_items", `id=eq.${encodeURIComponent(id)}`);
+  return { ok: true };
 }
 
 export async function insertPendingGallerySubmission(input: PendingGallerySubmission): Promise<void> {

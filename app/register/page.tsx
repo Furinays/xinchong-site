@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { GalleryHeader } from "@/components/gallery-header";
 import { AuthForm } from "@/components/auth-form";
 import { SiteFooter } from "@/components/site-footer";
@@ -21,6 +22,7 @@ export default async function RegisterPage({
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
+  await connection();
   const { next } = await searchParams;
   const user = await getSessionUser();
   const nextPath = safeNext(next);
@@ -33,7 +35,7 @@ export default async function RegisterPage({
           <div className="mx-auto max-w-md">
             <h1 className="text-2xl font-semibold tracking-tight">注册芯宠账号</h1>
             <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
-              注册后就是普通投稿用户（游客角色），可以投稿形象；投稿需要管理员审核。浏览和下载不需要登录。
+              注册后即可投稿形象；投稿需要管理员审核。浏览和下载不需要登录。
             </p>
 
             {user ? (

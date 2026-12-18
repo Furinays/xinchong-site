@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { GalleryHeader } from "@/components/gallery-header";
 import { GalleryPreview } from "@/components/gallery-preview";
@@ -15,6 +16,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  await connection();
   const item = await getGalleryItemMerged(id);
   return {
     title: item ? `芯宠 · ${item.name} · 形象广场` : "芯宠 · 形象广场",
@@ -28,6 +30,7 @@ export default async function GalleryDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  await connection();
   const item = await getGalleryItemMerged(id);
   if (!item) notFound();
 

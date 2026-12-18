@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { DeleteSubmissionButton } from "./delete-submission-button";
 
 export interface AdminGalleryItem {
   id: string;
@@ -101,7 +102,7 @@ export function AdminPanel({ items }: { items: AdminGalleryItem[] }) {
                       {item.description || "（无简介）"}
                     </p>
                     <p className="mt-2 text-xs text-zinc-400">
-                      投稿账号：{item.submittedBy || "未知"} · {item.createdAt.slice(0, 16).replace("T", " ")}
+                      投稿账号：{item.submittedBy || "未知"} · {item.createdAt}
                     </p>
                   </div>
                 </div>
@@ -136,6 +137,11 @@ export function AdminPanel({ items }: { items: AdminGalleryItem[] }) {
                   >
                     驳回
                   </button>
+                  <DeleteSubmissionButton
+                    id={item.id}
+                    name={item.name}
+                    className="rounded-full border border-zinc-300 px-4 py-2 text-xs font-medium text-zinc-600 hover:border-zinc-400 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300"
+                  />
                 </div>
               </li>
             ))}
@@ -172,8 +178,9 @@ export function AdminPanel({ items }: { items: AdminGalleryItem[] }) {
                   </span>
                 ) : null}
                 <span className="ml-auto text-xs text-zinc-400">
-                  {item.reviewedBy || "—"} · {item.reviewedAt?.slice(0, 16).replace("T", " ") || "—"}
+                  {item.reviewedBy || "—"} · {item.reviewedAt || "—"}
                 </span>
+                <DeleteSubmissionButton id={item.id} name={item.name} />
               </li>
             ))}
           </ul>

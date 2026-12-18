@@ -27,6 +27,12 @@ export async function GalleryHeader() {
           >
             投稿形象
           </Link>
+          <Link
+            href="/my-submissions"
+            className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+          >
+            我的投稿
+          </Link>
           {user ? (
             <>
               {user.role === "admin" && (

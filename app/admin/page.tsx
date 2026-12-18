@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { GalleryHeader } from "@/components/gallery-header";
 import { SiteFooter } from "@/components/site-footer";
 import { AdminPanel, type AdminGalleryItem } from "@/components/admin-review";
 import { getSessionUser } from "@/lib/auth";
 import { listDbGalleryRows } from "@/lib/gallery-db";
 import { storagePublicUrl } from "@/lib/supabase";
+import { formatBeijingDateTime } from "@/lib/time";
 
 export const instant = false;
 
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminPage() {
+  await connection();
   const user = await getSessionUser();
 
   if (!user) {
@@ -73,15 +76,15 @@ export default async function AdminPage() {
     license: row.license || "原创",
     description: row.description ?? "",
     status: row.status,
-    createdAt: row.created_at,
+    createdAt: formatBeijingDateTime(row.created_at),
     submittedBy: row.submitted_by,
-    reviewedAt: row.reviewed_at,
+    reviewedAt: formatBeijingDateTime(row.reviewed_at) || null,
     reviewedBy: row.reviewed_by,
     rejectReason: row.reject_reason,
     previewUrl:
       row.status === "approved"
         ? storagePublicUrl(row.image_path)
-        : `/api/admin/image?id=${encodeURIComponent(row.id)}`,
+        : `/api/gallery/${encodeURIComponent(row.id)}/image`,
     detailUrl: `/gallery/${row.id}`,
   }));
 
@@ -95,7 +98,7 @@ export default async function AdminPage() {
               <div>
                 <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">投稿管理</h1>
                 <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                  管理员 @{user.username}：审核通过后形象会出现在广场，并可被所有人下载。
+                  管理员 @{user.username}：审核通过后形象会出现在广场，并可被所有人下载。时间均按北京时间显示。
                 </p>
               </div>
               <Link

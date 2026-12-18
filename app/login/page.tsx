@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { GalleryHeader } from "@/components/gallery-header";
 import { AuthForm } from "@/components/auth-form";
 import { LogoutButton } from "@/components/logout-button";
@@ -22,6 +23,7 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
+  await connection();
   const { next } = await searchParams;
   const user = await getSessionUser();
   const nextPath = safeNext(next);
@@ -41,7 +43,6 @@ export default async function LoginPage({
               <div className="mt-6 rounded-2xl border border-zinc-200 p-6 dark:border-zinc-800">
                 <p className="text-sm">
                   当前已登录：<strong>{user.username}</strong>
-                  {user.role === "admin" ? "（管理员）" : "（游客）"}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
                   <Link

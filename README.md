@@ -108,6 +108,8 @@ public/gallery-art/<id>.png   官方 3 套示例的原始 PNG
 - `/api/gallery/<id>/download` 下载原始 PNG（带 `Content-Disposition: attachment`）
 - `/api/gallery/upload` 校验 PNG（与客户端导入同一套规则，不绕过 `lib/gallery-png.ts`），然后写入 Storage + `gallery_items`（`status='pending'`）
 - `/admin` 管理员审核页：通过（复制到公开桶并上线）/ 驳回（记录原因）
+- `/my-submissions` 我的投稿：登录后可查看自己的投稿并删除；管理员可在 `/gallery` 列表直接删除其他用户上传的投稿
+- 页面时间统一按北京时间（Asia/Shanghai）显示
 - 账号：用户名主键，注册默认 `guest`；默认只有一个管理员账号 `Admin` / 初始密码 `123456`
   （课程演示用，上线前请修改密码）
 

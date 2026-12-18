@@ -186,7 +186,7 @@ export function UploadForm({ defaultAuthor = "" }: { defaultAuthor?: string }) {
           <div className="mt-2 flex flex-wrap gap-2">
             {(
               [
-                ["l2", "立绘（单张，程序自动做动作）"],
+                ["l2", "立绘（单张）"],
                 ["sprite", "雪碧图（4 列，4 / 5 / 9 行）"],
               ] as const
             ).map(([value, label]) => (
