@@ -72,7 +72,7 @@ pnpm lint        # 代码检查
 
 - Build Command: `pnpm install --frozen-lockfile && pnpm run build`
 - Start Command: `pnpm exec next start -H 0.0.0.0 -p $PORT`
-- 环境变量：`NODE_VERSION=24`；投稿功能还需要 `GALLERY_GITHUB_TOKEN`（见「形象广场」一节）
+- 环境变量：`NODE_VERSION=24`；投稿功能需要 Supabase 的 `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_ANON_KEY`；旧 GitHub PR 路径的 `GALLERY_GITHUB_TOKEN` 暂保留（见「形象广场」一节）
 - 域名：<https://xinchong-site.onrender.com>
 
 > 免费实例 15 分钟无访问会休眠，冷启动约 30–60 秒。
@@ -90,32 +90,51 @@ vercel --prod    # 手动部署
 
 ---
 
-## 形象广场（P2-16 / P2-17）
+## 形象广场（P2-16 / P2-17 / P2-18）
 
-官网的 `/gallery` 是「形象广场」：浏览、下载大家分享的桌宠形象（立绘 / 雪碧图），
-`/gallery/upload` 可以不用登录投稿。
+官网的 `/gallery` 是「形象广场」：浏览、下载大家分享的桌宠形象（立绘 / 雪碧图）。
+浏览和下载不需要登录；投稿需要登录账号，管理员在 `/admin` 审核通过后才出现在广场。
 
-**内容直接放在仓库里，没有数据库：**
+**内容来源：**
 
 ```
-content/gallery/<id>.json     元数据（name / author / type / license / desc / uploadedAt）
-public/gallery-art/<id>.png   原始 PNG（预览和下载都用它）
+content/gallery/<id>.json     官方 3 套示例的元数据（继续留在仓库里，不迁数据库）
+public/gallery-art/<id>.png   官方 3 套示例的原始 PNG
 ```
 
-- `/gallery` 读取 `content/gallery/*.json` 渲染列表（当前内置三套性格示例）；`/gallery/<id>` 是详情页
+- 官方 3 条继续从 `content/gallery` + `public/gallery-art` 读取；`/gallery` 和 `/gallery/<id>` 会把它们与
+  Supabase `gallery_items` 里 `status='approved'` 的投稿合并显示
+- 用户投稿的 PNG 存在 Supabase Storage：待审核放私有桶 `gallery-pending`，审核通过后复制到公开桶 `gallery-art`
 - `/api/gallery/<id>/download` 下载原始 PNG（带 `Content-Disposition: attachment`）
-- `/api/gallery/upload` 校验 PNG（与客户端导入同一套规则）后，用 GitHub API 在目标仓库新建 `gallery-upload/<id>` 分支，
-  提交 PNG + meta.json 并开 PR。**合并 PR 即上线**（Render / Vercel 自动重新部署），审核就在 PR 里做
+- `/api/gallery/upload` 校验 PNG（与客户端导入同一套规则，不绕过 `lib/gallery-png.ts`），然后写入 Storage + `gallery_items`（`status='pending'`）
+- `/admin` 管理员审核页：通过（复制到公开桶并上线）/ 驳回（记录原因）
+- 账号：用户名主键，注册默认 `guest`；默认只有一个管理员账号 `Admin` / 初始密码 `123456`
+  （课程演示用，上线前请修改密码）
 
-**投稿需要配置（配在部署平台的服务端环境变量里，不能进前端）：**
+**Supabase（P2-18 新方案）环境变量（只配在 Render / 本地 `.env.local`，不能进前端）：**
 
 | 变量 | 说明 |
 |---|---|
-| `GALLERY_GITHUB_TOKEN` | 有目标仓库 Contents + Pull requests 写权限的 GitHub token（必填） |
+| `SUPABASE_URL` | Supabase Project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | 服务端专用，拥有最高权限，**绝不能出现在浏览器代码里** |
+| `SUPABASE_ANON_KEY` | 公开 key，预留；当前服务端统一走 API，不开放渲染层直连数据库 |
+| `GALLERY_BACKEND` | 可选：`github` 强制走旧 PR 路径；不填且 Supabase 已配置时默认走新路径 |
+
+首次初始化 Supabase 时，在 Dashboard → SQL Editor 整段执行 `supabase/schema.sql`：
+建 `users` / `sessions` / `gallery_items`、开启 RLS、建 `gallery-art`（public）与 `gallery-pending`（private）两个桶、写入默认管理员。
+
+**旧 GitHub PR 投稿路径（P2-17）暂保留：**
+
+以下环境变量保留，直到新方案在 Render 上验证通过后再清理：
+
+| 变量 | 说明 |
+|---|---|
+| `GALLERY_GITHUB_TOKEN` | 有目标仓库 Contents + Pull requests 写权限的 GitHub token |
 | `GALLERY_GITHUB_REPO` | 目标仓库，默认 `kleigsm/xinchong-site` |
 | `GALLERY_GITHUB_BASE` | 目标分支，默认 `main` |
 
-没有配 token 时投稿接口会返回一条人话提示（不会把 token 泄露给前端）；浏览和下载不受影响。
+设置 `GALLERY_BACKEND=github` 可强制回到旧 PR 路径（同样需要先登录）；没有配 Supabase 时也会自动回退旧路径。
+没有配 token 时旧路径会返回一条人话提示（不会把 token 泄露给前端）；浏览和下载不受影响。
 
 **隐私边界**：广场只收用户主动公开分享的素材；客户端里上传给芯宠的个人照片仍然只在本地处理，不会经过这里。
 

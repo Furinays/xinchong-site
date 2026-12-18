@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { GalleryHeader } from "@/components/gallery-header";
 import { GalleryPreview } from "@/components/gallery-preview";
 import { SiteFooter } from "@/components/site-footer";
-import { galleryTypeLabel, listGalleryItems } from "@/lib/gallery";
+import { galleryTypeLabel } from "@/lib/gallery";
+import { listGalleryItemsMerged } from "@/lib/gallery-server";
 import { issuesUrl } from "@/lib/release";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "芯宠 · 形象广场",
   description: "浏览、下载大家分享的芯宠桌宠形象，下载原始 PNG 后可以自行修改或直接导入芯宠。",
 };
 
-export default function GalleryPage() {
-  const items = listGalleryItems();
+export default async function GalleryPage() {
+  await connection();
+  const items = await listGalleryItemsMerged();
 
   return (
     <>

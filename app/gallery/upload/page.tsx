@@ -3,13 +3,18 @@ import Link from "next/link";
 import { GalleryHeader } from "@/components/gallery-header";
 import { SiteFooter } from "@/components/site-footer";
 import { UploadForm } from "@/components/upload-form";
+import { getSessionUser } from "@/lib/auth";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "芯宠 · 投稿形象",
-  description: "把你做的芯宠桌宠形象（立绘 / 雪碧图）分享到形象广场，不需要登录。",
+  description: "登录后把你做的芯宠桌宠形象（立绘 / 雪碧图）分享到形象广场，管理员审核后上线。",
 };
 
-export default function UploadPage() {
+export default async function UploadPage() {
+  const user = await getSessionUser();
+
   return (
     <>
       <GalleryHeader />
@@ -39,7 +44,7 @@ export default function UploadPage() {
                   <strong>立绘</strong>：接近正方形（宽高比 0.7–1.4）；边长 128–1024；有透明区域。
                 </li>
                 <li>
-                  提交后不会立刻上线：系统会创建一个<b>审核 PR</b>，负责人审核合并后才出现在广场。
+                  投稿需要先登录；提交后不会立刻上线，管理员审核通过后才出现在广场。
                 </li>
                 <li>
                   审核标准：格式符合、内容合规（不侵权、不包含他人作品或不雅内容）、和表单填写一致。
@@ -51,9 +56,37 @@ export default function UploadPage() {
               </p>
             </div>
 
-            <div className="mt-8">
-              <UploadForm />
-            </div>
+            {user ? (
+              <>
+                <p className="mt-6 text-sm text-zinc-500 dark:text-zinc-400">
+                  当前登录：<strong className="text-zinc-700 dark:text-zinc-200">@{user.username}</strong>
+                  {user.role === "admin" ? "（管理员）" : "（游客）"}
+                </p>
+                <div className="mt-4">
+                  <UploadForm defaultAuthor={user.username} />
+                </div>
+              </>
+            ) : (
+              <div className="mt-8 rounded-2xl border border-zinc-200 p-6 dark:border-zinc-800">
+                <p className="text-sm text-zinc-700 dark:text-zinc-300">
+                  投稿前请先登录账号。浏览和下载形象仍然不需要登录。
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+                  <Link
+                    href="/login?next=/gallery/upload"
+                    className="rounded-full bg-zinc-900 px-5 py-2 font-medium text-white hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                  >
+                    登录
+                  </Link>
+                  <Link
+                    href="/register?next=/gallery/upload"
+                    className="rounded-full border border-zinc-300 px-5 py-2 hover:border-zinc-400 dark:border-zinc-700"
+                  >
+                    注册账号
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </main>
