@@ -11,6 +11,7 @@ interface SubmitResult {
   ok: boolean;
   id?: string;
   prUrl?: string;
+  pending?: boolean;
   error?: string;
 }
 
@@ -33,13 +34,13 @@ function describeKind(width: number, height: number): { kind: GalleryType; hint:
   return { kind: "l2", hint: "看起来是单张立绘" };
 }
 
-export function UploadForm() {
+export function UploadForm({ defaultAuthor = "" }: { defaultAuthor?: string }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [kind, setKind] = useState<GalleryType>("l2");
   const [kindHint, setKindHint] = useState("选一张 PNG（透明背景）后会自动判断类型，也可以手动改。");
   const [name, setName] = useState("");
-  const [author, setAuthor] = useState("");
+  const [author, setAuthor] = useState(defaultAuthor);
   const [license, setLicense] = useState<string>("原创");
   const [desc, setDesc] = useState("");
   const [agree, setAgree] = useState(false);
@@ -120,7 +121,7 @@ export function UploadForm() {
       }
       setResult(data);
       setName("");
-      setAuthor("");
+      setAuthor(defaultAuthor);
       setDesc("");
       setAgree(false);
       setFile(null);
@@ -286,7 +287,9 @@ export function UploadForm() {
         )}
         {result?.ok && (
           <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300">
-            已投稿，等待审核。审核通过后会出现在形象广场里。
+            {result.prUrl
+              ? "已提交投稿，等待审核 PR 合并后上线。"
+              : "已投稿，等待管理员审核。审核通过后会出现在形象广场里。"}
             {result.prUrl && (
               <>
                 {" "}
@@ -311,7 +314,7 @@ export function UploadForm() {
           >
             {busy ? "正在提交…" : "提交投稿"}
           </button>
-          <span className="text-xs text-zinc-400">不需要登录；审核通过后上线。</span>
+          <span className="text-xs text-zinc-400">登录后投稿；管理员审核通过后上线。</span>
         </div>
       </form>
     </div>

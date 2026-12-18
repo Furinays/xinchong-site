@@ -44,6 +44,10 @@ export interface GalleryItem {
   width: number;
   height: number;
   sizeKB: number;
+  /** 数据来源：仓库静态内容或 Supabase gallery_items。 */
+  source?: "static" | "db";
+  /** Supabase Storage 里的对象路径（仅数据库来源的条目有）。 */
+  storagePath?: string;
 }
 
 const CONTENT_DIR = join(process.cwd(), "content", "gallery");

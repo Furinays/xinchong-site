@@ -4,11 +4,10 @@ import { notFound } from "next/navigation";
 import { GalleryHeader } from "@/components/gallery-header";
 import { GalleryPreview } from "@/components/gallery-preview";
 import { SiteFooter } from "@/components/site-footer";
-import { galleryTypeLabel, getGalleryItem, listGalleryItems } from "@/lib/gallery";
+import { galleryTypeLabel } from "@/lib/gallery";
+import { getGalleryItemMerged } from "@/lib/gallery-server";
 
-export function generateStaticParams() {
-  return listGalleryItems().map((item) => ({ id: item.id }));
-}
+export const instant = false;
 
 export async function generateMetadata({
   params,
@@ -16,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const item = getGalleryItem(id);
+  const item = await getGalleryItemMerged(id);
   return {
     title: item ? `芯宠 · ${item.name} · 形象广场` : "芯宠 · 形象广场",
     description: item ? `${item.name}（${item.author}）分享的芯宠桌面形象` : undefined,
@@ -29,7 +28,7 @@ export default async function GalleryDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const item = getGalleryItem(id);
+  const item = await getGalleryItemMerged(id);
   if (!item) notFound();
 
   const rows: Array<[string, string]> = [
